@@ -23,8 +23,9 @@ type CalendarData = {
 
 const CalendarDataContext = createContext<CalendarData | null>(null);
 
-export function CalendarDataProvider({ children, initialEvents, googleCalendarConnected }: { children: React.ReactNode; initialEvents: CalendarEvent[]; googleCalendarConnected: boolean }) {
+export function CalendarDataProvider({ children, initialEvents, googleCalendarConnected, recruitingEnabled=false }: { children: React.ReactNode; initialEvents: CalendarEvent[]; googleCalendarConnected: boolean; recruitingEnabled?:boolean }) {
   const [providerEvents, setProviderEvents] = useState(initialEvents);
+  const [recruitingEvents, setRecruitingEvents] = useState<Array<CalendarEvent & {linkedEventId?:string}>>([]);
   const [overlay, setOverlay] = useState<CalendarOverlay>(() => readCalendarOverlay());
   const [fitnessPlan, setFitnessPlan] = useState<PlannedWorkout[] | null>(null);
   const [syncState, setSyncState] = useState<CalendarSyncState>(googleCalendarConnected ? "syncing" : "preview");
@@ -32,7 +33,9 @@ export function CalendarDataProvider({ children, initialEvents, googleCalendarCo
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const mounted = useRef(true);
   const latestSyncRequest = useRef(0);
-  const events = useMemo(() => mergeCalendarEvents(providerEvents, overlay), [overlay, providerEvents]);
+  const events = useMemo(() => mergeCalendarEvents([...providerEvents,...recruitingEvents.filter(e=>!e.linkedEventId||!providerEvents.some(p=>p.id===e.linkedEventId))], overlay), [overlay, providerEvents, recruitingEvents]);
+
+  useEffect(()=>{if(!recruitingEnabled)return;let canceled=false;const refresh=()=>void fetch("/api/recruiting/calendar").then(r=>r.ok?r.json():null).then(result=>{if(!canceled&&Array.isArray(result?.events))setRecruitingEvents(result.events);}).catch(()=>{});const initial=window.setTimeout(refresh,0);const interval=window.setInterval(refresh,60_000);window.addEventListener("jarvis:recruiting-changed",refresh);return()=>{canceled=true;window.clearTimeout(initial);window.clearInterval(interval);window.removeEventListener("jarvis:recruiting-changed",refresh);};},[recruitingEnabled]);
 
   const saveOverlay = useCallback((nextOverlay: CalendarOverlay) => {
     setOverlay(nextOverlay);

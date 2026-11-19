@@ -2,6 +2,21 @@
 
 All notable changes to Jarvis are documented in this file.
 
+## [0.9.0.0] - 2026-11-18
+
+### Added
+
+- Added the yellow-accented Recruiting workspace with separate networking and application trackers, reviewed XLSX/CSV imports, template outreach drafts, persistent calls, editable firm information, and question-bank study progress.
+- Added Recruiting and Daily Brief to desktop navigation and an accessible mobile More menu.
+- Linked recruiting actions to persistent Work tasks, calls to the shared private calendar, and recruiting summaries to Daily Brief.
+- Added read-only Gmail recruiting evidence, encrypted scheduler credentials, resumable backfill, incremental sync, and an optional daily runner.
+- Added source-page references and manual source-text correction for the privately imported M&I question bank.
+
+### Scope
+
+- Firm and LinkedIn research remain manual. Typed-answer grading is excluded. No paid AI provider is required.
+- Private workbooks, question-bank contents, mailbox records, and credentials remain outside git.
+
 ## [0.8.0.0] - 2026-11-11
 
 ### Added

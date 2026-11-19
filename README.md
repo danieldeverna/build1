@@ -18,6 +18,12 @@ A private, single-user command-center web app for schedule, academic work, recru
 
 Calendar preview data is replaced by live Google events after connection. Canvas remains in setup-pending preview mode.
 
+## Recruiting
+
+Open `/recruiting` for networking, application tracking, outreach drafts, calls, and technical review. Recruiting and Daily Brief are available in the sidebar and mobile More menu. Import the BIG workbook through its reviewed XLSX/CSV flow. Study uses a private question bank with reveal-and-assess progress. No paid AI service is required.
+
+See [docs/recruiting-workspace.md](docs/recruiting-workspace.md) for import, Gmail, scheduler, and private-data setup.
+
 ## Local development
 
 Requirements: Node.js 24 or later and npm 11 or later.

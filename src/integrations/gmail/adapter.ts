@@ -5,7 +5,7 @@ const API_ROOT = "https://gmail.googleapis.com/gmail/v1/users/me";
 type GmailHeader = { name?: string; value?: string };
 type GmailPart = { mimeType?: string; body?: { data?: string }; parts?: GmailPart[] };
 type GmailApiMessage = { id?: string; threadId?: string; labelIds?: string[]; snippet?: string; internalDate?: string; payload?: { headers?: GmailHeader[]; mimeType?: string; body?: { data?: string }; parts?: GmailPart[] } };
-type GmailListResponse = { messages?: Array<{ id?: string }>; error?: { message?: string } };
+type GmailListResponse = { messages?: Array<{ id?: string }>; nextPageToken?: string; error?: { message?: string } };
 
 export type GmailMessageSummary = { id: string; threadId: string; from: string; to: string; subject: string; receivedAt: string | null; labels: string[]; snippet: string };
 export type GmailMessage = GmailMessageSummary & { body: string };
@@ -28,6 +28,9 @@ function decode(data?: string) {
 function bodyFromPart(part: GmailPart | undefined): string {
   if (!part) return "";
   if (part.mimeType === "text/plain") return decode(part.body?.data);
+  if (part.mimeType === "text/html") return decode(part.body?.data).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?\s*>|<\/(?:p|div|tr)>/gi, "\n").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"');
+  const plain = part.parts?.filter(p=>p.mimeType === "text/plain").map(bodyFromPart).find(Boolean);
+  if(plain) return plain;
   return part.parts?.map(bodyFromPart).find(Boolean) ?? "";
 }
 
@@ -55,6 +58,27 @@ export class GmailApiAdapter {
     }));
     return messages.filter((message): message is GmailMessageSummary => Boolean(message));
   }
+
+  async searchMessages(query: string, pageToken?: string) {
+    const url = new URL(`${API_ROOT}/messages`);
+    url.searchParams.set("q", query);
+    url.searchParams.set("maxResults", "50");
+    if (pageToken) url.searchParams.set("pageToken", pageToken);
+    const result = await this.request<GmailListResponse>(url);
+    return { ids: (result.messages ?? []).flatMap(m => m.id ? [m.id] : []), nextPageToken: result.nextPageToken ?? null };
+  }
+
+  async historySince(historyId: string, pageToken?: string) {
+    const url = new URL(`${API_ROOT}/history`);
+    url.searchParams.set("startHistoryId", historyId);
+    url.searchParams.set("historyTypes", "messageAdded");
+    url.searchParams.set("maxResults", "100");
+    if (pageToken) url.searchParams.set("pageToken", pageToken);
+    const result = await this.request<{ history?: Array<{ messagesAdded?: Array<{ message?: { id?: string } }> }>; nextPageToken?: string; historyId?: string }>(url);
+    return { ids: [...new Set((result.history ?? []).flatMap(h => (h.messagesAdded ?? []).flatMap(m => m.message?.id ? [m.message.id] : [])))], nextPageToken: result.nextPageToken ?? null, historyId: result.historyId ?? historyId };
+  }
+
+  async profile() { return this.request<{ historyId: string; emailAddress: string }>(new URL(`${API_ROOT}/profile`)); }
 
   async readMessage(messageId: string): Promise<GmailMessage> {
     const result = await this.request<GmailApiMessage>(new URL(`${API_ROOT}/messages/${encodeURIComponent(messageId)}`));

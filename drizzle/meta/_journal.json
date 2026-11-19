@@ -15,6 +15,13 @@
       "when": 1794346665647,
       "tag": "0001_steep_mauler",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795061510294,
+      "tag": "0002_recruiting_workspace",
+      "breakpoints": true
     }
   ]
 }
