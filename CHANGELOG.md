@@ -2,6 +2,20 @@
 
 All notable changes to Jarvis are documented in this file.
 
+## [0.9.1.0] - 2026-11-19
+
+### Added
+
+- Added a dedicated yellow Recruiting dashboard tile and firm sorting by name, industry, contact count, or application count, with industry filtering.
+- Added private CRE Daily newsletter previews through the existing read-only Gmail connection.
+- Added public finance headlines with Yahoo Finance, CNBC Business, and BBC Business fallback, source dates, and retryable failure states. No paid API is required.
+
+### Changed
+
+- Replaced Morning Brief's At a glance metrics with two short paragraphs summarizing today's calendar, priority work, movement, weather, recruiting, news, and source limitations.
+- Included news in brief refresh and source status, retaining useful previous headlines with explicit stale labels when a refresh fails.
+- Added bounded Gmail requests and regression coverage for newsletter isolation, feed fallback, summary content, and firm sorting.
+
 ## [0.9.0.0] - 2026-11-18
 
 ### Added

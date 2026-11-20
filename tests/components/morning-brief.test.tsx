@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CalendarDataProvider, useCalendarData } from "@/components/calendar/calendar-data-provider";
@@ -6,6 +6,7 @@ import { MorningBriefTile } from "@/components/morning-brief/morning-brief-tile"
 import { MorningBriefWorkspace } from "@/components/morning-brief/morning-brief-workspace";
 import type { CalendarEvent } from "@/domain/calendar";
 import type { SourceSnapshot } from "@/domain/morning-brief";
+import type { BriefNews } from "@/domain/brief-news";
 import type { Task } from "@/domain/tasks";
 import type { WeatherForecast } from "@/domain/weather";
 
@@ -93,4 +94,22 @@ describe("Morning Brief surfaces", () => {
       global.fetch = originalFetch;
     }
   });
+  it("summarizes every section in two paragraphs and retains news when refresh fails", () => {
+    const news: BriefNews = {
+      cre: { state: "ready", label: "CRE Daily · read-only Gmail", checkedAt: loadedAt, items: [{ id: "cre", title: "Synthetic real estate headline", summary: "Newsletter preview", source: "CRE Daily", url: "https://example.com/cre", publishedAt: loadedAt }] },
+      finance: { state: "ready", label: "Yahoo Finance", checkedAt: loadedAt, items: [{ id: "finance", title: "Synthetic markets headline", summary: "Market preview", source: "Yahoo Finance", url: "https://example.com/finance", publishedAt: loadedAt }] },
+    };
+    const recruiting = { dateKey: "2026-11-11", drafts: 2, calls: [{ title: "Networking chat", start: "2026-11-11T18:00:00Z" }], deadline: { firm: "Example Partners", date: "2026-11-14" } };
+    const view = render(withCalendar(<MorningBriefWorkspace renderedAt={loadedAt} tasks={tasks} weather={weather} news={news} recruiting={recruiting}/>));
+    const glance = screen.getByRole("region", { name: "At a glance" });
+    expect(glance.querySelectorAll("p")).toHaveLength(2);
+    for (const text of ["Macro at 11:00 AM", "Submit response", "63°", "workout", "2 outreach drafts", "Networking chat", "Example Partners", "Synthetic real estate headline", "Synthetic markets headline"]) expect(glance.textContent).toContain(text);
+    expect(within(screen.getByRole("region", { name: "Finance & real estate" })).getByRole("link", { name: /Synthetic markets/ })).toHaveAttribute("href", "https://example.com/finance");
+    const failed: BriefNews = { cre: { state: "error", label: "Failed", checkedAt: loadedAt, items: [] }, finance: { state: "error", label: "Failed", checkedAt: loadedAt, items: [] } };
+    view.rerender(withCalendar(<MorningBriefWorkspace renderedAt="2026-11-11T15:01:00Z" tasks={tasks} weather={weather} news={failed} recruiting={recruiting}/>));
+    expect(screen.getByRole("link", { name: /Synthetic markets/ })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "At a glance" }).textContent).toContain("Some headlines");
+    expect(screen.getAllByText(/last successful load; refresh failed/).length).toBeGreaterThan(0);
+  });
+
 });

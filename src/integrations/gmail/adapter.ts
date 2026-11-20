@@ -38,7 +38,7 @@ export class GmailApiAdapter {
   constructor(private readonly accessToken: string) {}
 
   private async request<T>(url: URL) {
-    const response = await fetch(url, { headers: { authorization: `Bearer ${this.accessToken}`, accept: "application/json" }, cache: "no-store" });
+    const response = await fetch(url, { headers: { authorization: `Bearer ${this.accessToken}`, accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
     const result = await response.json() as T & { error?: { message?: string } };
     if (!response.ok) throw new Error(result.error?.message || `Gmail request failed (${response.status})`);
     return result;
@@ -59,10 +59,10 @@ export class GmailApiAdapter {
     return messages.filter((message): message is GmailMessageSummary => Boolean(message));
   }
 
-  async searchMessages(query: string, pageToken?: string) {
+  async searchMessages(query: string, pageToken?: string, limit = 50) {
     const url = new URL(`${API_ROOT}/messages`);
     url.searchParams.set("q", query);
-    url.searchParams.set("maxResults", "50");
+    url.searchParams.set("maxResults", String(Math.min(Math.max(limit, 1), 50)));
     if (pageToken) url.searchParams.set("pageToken", pageToken);
     const result = await this.request<GmailListResponse>(url);
     return { ids: (result.messages ?? []).flatMap(m => m.id ? [m.id] : []), nextPageToken: result.nextPageToken ?? null };
@@ -79,6 +79,15 @@ export class GmailApiAdapter {
   }
 
   async profile() { return this.request<{ historyId: string; emailAddress: string }>(new URL(`${API_ROOT}/profile`)); }
+
+  async readMessageSummary(messageId: string): Promise<GmailMessageSummary> {
+    const url = new URL(`${API_ROOT}/messages/${encodeURIComponent(messageId)}`);
+    url.searchParams.set("format", "metadata");
+    for (const name of ["From", "To", "Subject"]) url.searchParams.append("metadataHeaders", name);
+    const result = summary(await this.request<GmailApiMessage>(url));
+    if (!result) throw new Error("Gmail returned an invalid message");
+    return result;
+  }
 
   async readMessage(messageId: string): Promise<GmailMessage> {
     const result = await this.request<GmailApiMessage>(new URL(`${API_ROOT}/messages/${encodeURIComponent(messageId)}`));

@@ -14,6 +14,8 @@ test("desktop dashboard keeps every tile above the fold", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("link", { name: /Calendar Your week/ })).toBeVisible();
 
+  await expect(page.getByRole("link", { name: /Your next opportunity Recruiting/ })).toBeVisible();
+
   const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(pageHeight).toBeLessThanOrEqual(900);
 });
@@ -31,6 +33,8 @@ test("Morning Brief opens from the dashboard and stays responsive", async ({ pag
   await expect(page.getByText("Priority work", { exact: true })).toBeVisible();
   await expect(page.getByText("Movement", { exact: true })).toBeVisible();
   await expect(page.getByText("Conditions", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "At a glance" }).locator("p")).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Finance & real estate" })).toBeVisible();
   const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(horizontalOverflow).toBe(false);
   expect(forbiddenRequests).toEqual([]);

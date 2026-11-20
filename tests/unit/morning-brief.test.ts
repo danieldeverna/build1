@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { composeMorningBrief, type MorningBriefInputs, type SourceSnapshot } from "@/domain/morning-brief";
+import { composeBriefSummary } from "@/domain/brief-summary";
 import type { CalendarEvent } from "@/domain/calendar";
 import type { Task } from "@/domain/tasks";
 import type { WeatherForecast } from "@/domain/weather";
@@ -113,4 +114,15 @@ describe("composeMorningBrief", () => {
     expect(model.watchouts).toHaveLength(3);
     expect(model.watchouts.map((item) => item.category)).toEqual(["source", "schedule", "work"]);
   });
+  it("keeps the narrative honest when calendar and task sources fail", () => {
+    const failed: SourceSnapshot<Task[]> = { status: "error", data: null, attemptedAt: loadedAt, message: "Unavailable" };
+    const brief = composeMorningBrief(inputs({ calendar: { events: [], syncState: "error", connected: true, lastSyncedAt: null }, tasks: failed }));
+    const paragraphs = composeBriefSummary(brief, null);
+    expect(paragraphs).toHaveLength(2);
+    expect(paragraphs.join(" ")).toContain("schedule is incomplete");
+    expect(paragraphs.join(" ")).toContain("priorities are temporarily unavailable");
+    expect(paragraphs.join(" ")).toContain("Recruiting is awaiting an update");
+    expect(paragraphs.join(" ")).not.toContain("No classes or meetings are recorded");
+  });
+
 });

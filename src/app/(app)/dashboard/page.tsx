@@ -1,6 +1,7 @@
 import {
   ArrowUpRight,
   BookOpenCheck,
+  BriefcaseBusiness,
   CalendarDays,
   CloudSun,
   Dumbbell,
@@ -67,13 +68,16 @@ export default async function DashboardPage() {
         <Suspense fallback={<LargeTileSkeleton label="Loading work"/>}><WorkTile taskPromise={taskPromise}/></Suspense>
       </div>
 
-      <section className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Suspense fallback={<SmallTileSkeleton label="Loading weather"/>}><WeatherTile weatherPromise={weatherPromise}/></Suspense>
         <DashboardTile href="/health" icon={<HeartPulse size={19} />} iconClass="bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-300" title="Health" eyebrow="Daily check-in">
           <p className="mt-5 text-sm leading-6 text-[var(--muted)]">No summary yet. Add a manual check-in when you’re ready.</p>
         </DashboardTile>
         <DashboardTile href="/fitness" icon={<Dumbbell size={19} />} iconClass="bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300" title="Fitness" eyebrow="Movement">
           <p className="mt-5 text-sm leading-6 text-[var(--muted)]">Today is open. Plan a workout or recovery session.</p>
+        </DashboardTile>
+        <DashboardTile href="/recruiting" icon={<BriefcaseBusiness size={19} />} iconClass="bg-yellow-100 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300" title="Recruiting" eyebrow="Your next opportunity">
+          <p className="mt-5 text-sm leading-6 text-[var(--muted)]">Your network, applications, and interview prep.</p>
         </DashboardTile>
         <Suspense fallback={<MorningBriefTileSkeleton/>}><MorningBriefTileData renderedAt={renderedAt} taskPromise={taskPromise} weatherPromise={weatherPromise}/></Suspense>
       </section>

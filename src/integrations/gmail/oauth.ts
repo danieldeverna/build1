@@ -59,7 +59,7 @@ export function buildGmailAuthorizationUrl(config: GmailOAuthConfig, state: stri
 }
 
 async function requestTokens(body: URLSearchParams) {
-  const response = await fetch(GOOGLE_TOKEN_URL, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body, cache: "no-store" });
+  const response = await fetch(GOOGLE_TOKEN_URL, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body, cache: "no-store", signal: AbortSignal.timeout(10_000) });
   const result = await response.json() as GoogleTokenResponse;
   if (!response.ok || result.error || !result.access_token) throw new Error(result.error_description || result.error || "Google did not return an access token");
   return result;

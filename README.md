@@ -24,6 +24,16 @@ Open `/recruiting` for networking, application tracking, outreach drafts, calls,
 
 See [docs/recruiting-workspace.md](docs/recruiting-workspace.md) for import, Gmail, scheduler, and private-data setup.
 
+## Morning Brief
+
+The home page includes dedicated Morning Brief and Recruiting tiles. `/morning-brief` opens with a two-paragraph overview of today's calendar, priority work, fitness, weather, recruiting, and headlines. It uses the shared calendar in America/New_York and explicitly identifies preview, stale, or unavailable sources.
+
+CRE Daily uses the signed-in browser's existing read-only Gmail connection. Jarvis searches only recent CRE Daily senders and reads newsletter subjects and preview snippets, with links back to Gmail. It requires no additional Gmail permission and does not depend on enabling recruiting mail checks. A missing connection or newsletter is shown explicitly.
+
+Finance headlines use public RSS without an API key. Yahoo Finance is attempted first, followed by CNBC Business and BBC Business when a source fails or has no recent usable stories. The displayed publisher always identifies the source actually used. Public feeds are cached for 15 minutes. Newsletter metadata is private and never enters that shared cache. Refresh retries sources and retains the last useful headlines with a stale label after a temporary error.
+
+Firm information supports name, industry, contact-count, and application-count sorting, plus an industry filter. Target firms and suggestions remain separate.
+
 ## Local development
 
 Requirements: Node.js 24 or later and npm 11 or later.

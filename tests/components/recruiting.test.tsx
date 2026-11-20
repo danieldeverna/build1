@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { OutreachView, PreparationView } from "@/components/recruiting/workflows";
-import { ContactsView } from "@/components/recruiting/trackers";
+import { ContactsView, FirmsView } from "@/components/recruiting/trackers";
 import { settingsInput, type RecruitingSnapshot } from "@/domain/recruiting";
 const snapshot = (): RecruitingSnapshot => ({
   firms: [{
@@ -143,4 +143,20 @@ describe("recruiting interactions", () => {
     });
     expect(screen.getByText("No contacts match your filters")).toBeInTheDocument();
   });
+  it("sorts and filters firms while preserving separate target and suggestion groups", async () => {
+    const user = userEvent.setup();
+    const s = snapshot();
+    s.firms.push({ ...s.firms[0], id: "a", name: "Alpha Capital", industry: "Investment banking" }, { ...s.firms[0], id: "z", name: "Zulu Partners", suggested: true });
+    render(<FirmsView s={s} search="" edit={vi.fn()} addSuggestion={vi.fn()}/>);
+    const names = () => screen.getAllByRole("heading", { level: 2 }).map(e => e.textContent);
+    expect(names()).toEqual(["Target firms", "Alpha Capital", "Example Partners", "Other Firms to Consider", "Zulu Partners"]);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Sort firms" }), "contacts");
+    expect(names().slice(1, 3)).toEqual(["Example Partners", "Alpha Capital"]);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Sort firms" }), "name-desc");
+    expect(names().slice(1, 3)).toEqual(["Example Partners", "Alpha Capital"]);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Filter industry" }), "Investment banking");
+    expect(screen.queryByRole("heading", { name: "Example Partners" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Alpha Capital" })).toBeInTheDocument();
+  });
+
 });
