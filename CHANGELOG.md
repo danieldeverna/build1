@@ -2,6 +2,21 @@
 
 All notable changes to Jarvis are documented in this file.
 
+## [0.9.2.0] - 2026-12-02
+
+### Changed
+
+- Reorganized Today around a full-width Morning Brief and a larger agenda, with compact Calendar and Work panels and quieter shortcuts.
+- Replaced decorative calendar markers with shared event counts, correct month/year rollover, Georgetown day boundaries, and explicit preview, unavailable, and stale states.
+- Fixed the agenda header and timeline layout on narrow screens, removed the compact timeline minimum width, and improved small-text contrast and event-time legibility.
+- Kept Recruiting yellow and Morning Brief orange as restrained accents. Added a high-contrast primary action, consistent panel spacing, and flatter dashboard surfaces.
+- Replaced the static Fitness availability claim with a neutral link to the training plan.
+- Excluded installed design-tool directories from application linting.
+
+### Verification
+
+- Added regression coverage for week boundaries, daylight saving time, all-day events, combined event sources, and calendar failure states.
+
 ## [0.9.1.0] - 2026-11-19
 
 ### Added

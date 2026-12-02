@@ -17,5 +17,15 @@ export function MorningBriefTile({ renderedAt, tasks, weather }: { renderedAt: s
   const brief = useMemo(() => composeMorningBrief({ now, renderedAt, calendar: { events: calendar.events, syncState: calendar.syncState, lastSyncedAt: calendar.lastSyncedAt, connected: calendar.googleCalendarConnected }, tasks, weather }), [calendar.events, calendar.googleCalendarConnected, calendar.lastSyncedAt, calendar.syncState, now, renderedAt, tasks, weather]);
   const metric = brief.metrics.commitments === null || brief.metrics.priorities === null ? "Sources are still updating" : `${brief.metrics.commitments} commitments · ${brief.metrics.priorities} priorities`;
   const next = calendar.syncState === "preview" ? "Preview schedule · connect Google for live events" : calendar.syncState === "syncing" && !calendar.lastSyncedAt ? "Syncing calendar…" : calendar.syncState === "error" && !calendar.lastSyncedAt ? "Calendar unavailable" : brief.currentOrNextEvent ? `Next: ${brief.currentOrNextEvent.title} at ${formatBriefTime(brief.currentOrNextEvent.start)}` : "No more timed events today";
-  return <Link href="/morning-brief" aria-label={`Morning Brief: ${metric}`} className="card card-interactive focus-ring group min-h-40 border-amber-200 p-4 dark:border-amber-900 xl:min-h-36"><div className="flex items-start justify-between"><span className="grid size-10 place-items-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"><Sunrise size={19}/></span><ArrowUpRight className="text-[var(--muted-2)] transition group-hover:text-amber-600" size={17}/></div><p className="eyebrow mt-4 text-amber-700 dark:text-amber-300">Morning brief</p><h2 className="mt-1 truncate font-bold tracking-[-0.03em]">{brief.headline === "Brief temporarily incomplete." ? brief.headline : "Your day is taking shape"}</h2><p className="mt-2 truncate text-xs font-semibold text-[var(--muted)]">{metric}</p><p className="mt-1 truncate text-xs text-[var(--muted)]">{next}</p></Link>;
+  return <Link href="/morning-brief" aria-label={`Morning Brief: ${metric}`} className="dashboard-panel dashboard-link dashboard-brief focus-ring">
+    <div className="dashboard-brief-main">
+      <h2><Sunrise size={20} aria-hidden="true" />Morning Brief</h2>
+      <p className="dashboard-brief-summary">
+        <span>{metric.replace(" · ", ", ")}</span>
+        <span>{next}</span>
+      </p>
+      {brief.headline === "Brief temporarily incomplete." && <p>{brief.headline}</p>}
+    </div>
+    <span className="dashboard-brief-cta">Read your brief<ArrowUpRight size={17} aria-hidden="true" /></span>
+  </Link>;
 }

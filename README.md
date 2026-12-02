@@ -18,6 +18,10 @@ A private, single-user command-center web app for schedule, academic work, recru
 
 Calendar preview data is replaced by live Google events after connection. Canvas remains in setup-pending preview mode.
 
+## Dashboard
+
+Today puts Morning Brief above a larger daily agenda. Calendar and Work sit beside the agenda on wide screens and stack on smaller screens. The week preview counts the same events as Calendar, labels preview and failed-sync states, and uses Georgetown dates. Weather, Recruiting, Fitness, and Health remain direct links below. Calendar and Gmail provider access remains read-only.
+
 ## Recruiting
 
 Open `/recruiting` for networking, application tracking, outreach drafts, calls, and technical review. Recruiting and Daily Brief are available in the sidebar and mobile More menu. Import the BIG workbook through its reviewed XLSX/CSV flow. Study uses a private question bank with reveal-and-assess progress. No paid AI service is required.
