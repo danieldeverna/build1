@@ -103,7 +103,7 @@ function localDateKey(date: Date, timeZone: string) {
   return format(toZonedTime(date, timeZone), "yyyy-MM-dd");
 }
 
-function dayBounds(now: Date, timeZone: string) {
+export function dayBounds(now: Date, timeZone: string) {
   const zoned = toZonedTime(now, timeZone);
   const dateKey = format(zoned, "yyyy-MM-dd");
   const nextDateKey = format(addDays(zoned, 1), "yyyy-MM-dd");
@@ -120,6 +120,18 @@ function taskBucket(task: Task, dateKey: string, sevenDayKey: string): BriefTask
   if (task.priority === "high") return "high";
   if (task.dueDate && task.dueDate <= sevenDayKey) return "upcoming";
   return "later";
+}
+
+export function rankBriefTasks(tasks: Task[], now: Date, timeZone = MORNING_BRIEF_TIME_ZONE): BriefTask[] {
+  const dateKey = localDateKey(now, timeZone);
+  const sevenDayKey = format(addDays(toZonedTime(now, timeZone), 7), "yyyy-MM-dd");
+  return tasks.filter(task => task.status === "open").map((task): BriefTask => ({ id: task.id, title: task.title, category: task.category, dueDate: task.dueDate, priority: task.priority, bucket: taskBucket(task, dateKey, sevenDayKey) })).sort((a, b) => {
+    return bucketRank[a.bucket] - bucketRank[b.bucket]
+      || (a.dueDate ?? "9999-12-31").localeCompare(b.dueDate ?? "9999-12-31")
+      || (a.priority ? priorityRank[a.priority] : 3) - (b.priority ? priorityRank[b.priority] : 3)
+      || a.title.trim().toLocaleLowerCase().localeCompare(b.title.trim().toLocaleLowerCase())
+      || a.id.localeCompare(b.id);
+  });
 }
 
 function calendarSource(calendar: CalendarBriefInput): BriefSourceStatus {
@@ -139,7 +151,6 @@ function snapshotSource<T>(source: "tasks" | "weather", snapshot: SourceSnapshot
 export function composeMorningBrief(inputs: MorningBriefInputs): MorningBriefModel {
   const timeZone = inputs.timeZone ?? MORNING_BRIEF_TIME_ZONE;
   const { dateKey, todayStart, tomorrowStart } = dayBounds(inputs.now, timeZone);
-  const sevenDayKey = format(addDays(toZonedTime(inputs.now, timeZone), 7), "yyyy-MM-dd");
   const eligible = inputs.calendar.events.filter((event) => {
     if (event.source === "canvas") return false;
     if (event.allDay) return event.start.slice(0, 10) <= dateKey && dateKey < event.end.slice(0, 10);
@@ -154,13 +165,7 @@ export function composeMorningBrief(inputs: MorningBriefInputs): MorningBriefMod
   const currentOrNextEvent = timedEvents.find((event) => new Date(event.end) > inputs.now) ?? null;
 
   const openTasks = inputs.tasks.status === "error" ? null : inputs.tasks.data.filter((task) => task.status === "open");
-  const rankedTasks = (openTasks ?? []).map((task): BriefTask => ({ id: task.id, title: task.title, category: task.category, dueDate: task.dueDate, priority: task.priority, bucket: taskBucket(task, dateKey, sevenDayKey) })).sort((a, b) => {
-    return bucketRank[a.bucket] - bucketRank[b.bucket]
-      || (a.dueDate ?? "9999-12-31").localeCompare(b.dueDate ?? "9999-12-31")
-      || (a.priority ? priorityRank[a.priority] : 3) - (b.priority ? priorityRank[b.priority] : 3)
-      || a.title.trim().toLocaleLowerCase().localeCompare(b.title.trim().toLocaleLowerCase())
-      || a.id.localeCompare(b.id);
-  });
+  const rankedTasks = rankBriefTasks(openTasks ?? [], inputs.now, timeZone);
   const metricTasks = rankedTasks.filter((task) => ["overdue", "today", "high"].includes(task.bucket));
   const priorityTasks = [...metricTasks, ...rankedTasks.filter((task) => task.bucket === "upcoming")].slice(0, 6);
 

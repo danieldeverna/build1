@@ -1,4 +1,25 @@
 import Link from "next/link";
 import { ArrowLeft, type LucideIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-export function ModulePlaceholder({eyebrow,title,description,icon:Icon,accentClass,emptyTitle,emptyDescription}:{eyebrow:string;title:string;description:string;icon:LucideIcon;accentClass:string;emptyTitle:string;emptyDescription:string}){return <><PageHeader eyebrow={eyebrow} title={title} description={description}/><section className="card grid min-h-[30rem] place-items-center p-8 text-center"><div className="max-w-sm"><span className={`mx-auto mb-5 grid size-14 place-items-center rounded-2xl ${accentClass}`}><Icon size={23}/></span><h2 className="text-lg font-bold">{emptyTitle}</h2><p className="mt-2 text-sm leading-6 text-[var(--muted)]">{emptyDescription}</p><Link href="/dashboard" className="mt-6 inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold"><ArrowLeft size={15}/>Back to today</Link></div></section></>}
+
+export function ModulePlaceholder({ title, description, icon: Icon, emptyTitle, emptyDescription }: {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  emptyTitle: string;
+  emptyDescription: string;
+}) {
+  return <>
+    <PageHeader title={title} description={description} />
+    <section className="card max-w-[44rem] p-5 sm:p-6">
+      <div className="flex items-start gap-3">
+        <Icon size={22} className="shrink-0 text-[var(--accent)]" aria-hidden="true" />
+        <div>
+          <h2 className="text-base font-bold">{emptyTitle}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{emptyDescription}</p>
+          <Link href="/dashboard" className="button-secondary focus-ring mt-4"><ArrowLeft size={15} aria-hidden="true" />Back to Today</Link>
+        </div>
+      </div>
+    </section>
+  </>;
+}

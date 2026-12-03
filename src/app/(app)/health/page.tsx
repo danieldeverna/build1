@@ -1,1 +1,9 @@
-import { HeartPulse } from "lucide-react";import { ModulePlaceholder } from "@/components/module-placeholder";export const metadata={title:"Health"};export default function Page(){return <ModulePlaceholder eyebrow="Personal" title="Health" description="A lightweight place for manual wellbeing check-ins." icon={HeartPulse} accentClass="bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-300" emptyTitle="No check-in yet" emptyDescription="Live health-platform sync is intentionally outside this release."/>}
+import { HeartPulse } from "lucide-react";
+import { ModulePlaceholder } from "@/components/module-placeholder";
+
+export const metadata = { title: "Health" };
+
+export default function Page() {
+  return <ModulePlaceholder title="Health" description="Wellbeing check-ins" icon={HeartPulse}
+    emptyTitle="No check-in yet" emptyDescription="Health-platform sync is outside this release." />;
+}

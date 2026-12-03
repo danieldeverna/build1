@@ -6,7 +6,7 @@ import { fromZonedTime, toZonedTime } from "date-fns-tz";
 import { applicationStages, contactStages, callStages, type RecruitingSnapshot, type Contact, type Application, type Firm, type Call } from "@/domain/recruiting";
 import { useCalendarData } from "@/components/calendar/calendar-data-provider";
 import type { Perform } from "./recruiting-workspace";
-import { button, Field, Modal, yellowButton } from "./ui";
+import { button, Field, Modal, primaryButton } from "./ui";
 const options = (values: readonly string[]) => values.map(value => ({
   value,
   label: value
@@ -143,5 +143,5 @@ export function RecordEditor({
                 location: event.location ?? ""
               }));else change("eventId", "");
             }}><option value="">No linked event</option>{calendar.events.filter(e => !e.allDay && new Date(e.end) > new Date()).slice(0, 100).map(e => <option key={e.id} value={e.id}>{e.title} · {local(e.start)}</option>)}</select></label>{field("startsAt", "Start (Eastern time)", "datetime-local", false, true)}{field("endsAt", "End (Eastern time)", "datetime-local", false, true)}{field("location", "Location / video link")}{field("stage", "Call status", "text", false, false, options(callStages))}{field("questions", "Questions to ask", "textarea", true)}{field("notes", "Call notes and follow-ups", "textarea", true)}<p className="text-xs leading-5 text-[var(--muted)] sm:col-span-2">Leave questions blank for a starting set. Calls appear on the private Jarvis calendar. Linked Google events remain read-only.</p></>}
-  </div>{error && <p role="alert" className="text-sm text-rose-600">{error}</p>}<div className="flex justify-end gap-2 border-t pt-4"><button type="button" className={button} onClick={close}>Cancel</button><button type="submit" disabled={busy} className={yellowButton}>{busy ? "Saving…" : "Save"}</button></div></form></Modal>;
+  </div>{error && <p role="alert" className="text-sm text-rose-600">{error}</p>}<div className="flex justify-end gap-2 border-t pt-4"><button type="button" className={button} onClick={close}>Cancel</button><button type="submit" disabled={busy} className={primaryButton}>{busy ? "Saving…" : "Save"}</button></div></form></Modal>;
 }

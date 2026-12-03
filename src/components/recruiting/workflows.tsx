@@ -5,7 +5,7 @@ import { BookOpen, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Refresh
 import { defaultTemplate, latestAttempts, draftReady, type RecruitingSnapshot, type Draft, type Question, type RecruitingSettings } from "@/domain/recruiting";
 import type { ImportPreview, ImportRow } from "@/domain/recruiting-import";
 import type { Perform } from "./recruiting-workspace";
-import { Badge, button, Empty, Field, input, Modal, prettyDate, Section, yellowButton } from "./ui";
+import { Badge, button, Empty, Field, input, Modal, prettyDate, Section, primaryButton } from "./ui";
 export function OutreachView({
   s,
   perform,
@@ -58,7 +58,7 @@ function DraftEditor({
   }
   return <div id={d.id} className="scroll-mt-24"><Section title={`${contact?.name ?? "Contact"} · ${firm?.name ?? "Firm"}`} description={`${contact?.email || "Email address needed"} · ${d.kind}`} action={<Badge tone={d.state === "Sent" ? "green" : ready ? "yellow" : "neutral"}>{d.state}{d.edited ? " · edited" : ""}</Badge>}>
   {!ready && <p className="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-xs leading-5 text-yellow-900 dark:border-yellow-900 dark:bg-yellow-950 dark:text-yellow-100">{contact?.emailOrigin === "Inferred" ? "Verify this inferred email address before outreach." : !contact?.email ? "Add an email address to this contact before outreach." : "Resolve template fields or the paused contact status before outreach."}</p>}
-  <Field label="Subject" name={`subject-${d.id}`} value={subject} onChange={setSubject} /><label className="mt-4 block text-xs font-semibold text-[var(--muted)]">Message<textarea value={body} onChange={e => setBody(e.target.value)} rows={10} className={input} /></label><p className="mt-3 text-xs text-[var(--muted)]">Resume reminder: attach your current resume in your email client when appropriate.</p>{copyError && <p role="alert" className="mt-3 text-xs text-rose-600">{copyError}</p>}<div className="mt-5 flex flex-wrap gap-2"><button className={yellowButton} disabled={busy || !ready} onClick={() => void copy()}>{copied ? <Check size={14} /> : <Copy size={14} />}Copy email</button><button className={button} disabled={busy} onClick={() => void perform("draft", {
+  <Field label="Subject" name={`subject-${d.id}`} value={subject} onChange={setSubject} /><label className="mt-4 block text-xs font-semibold text-[var(--muted)]">Message<textarea value={body} onChange={e => setBody(e.target.value)} rows={10} className={input} /></label><p className="mt-3 text-xs text-[var(--muted)]">Resume reminder: attach your current resume in your email client when appropriate.</p>{copyError && <p role="alert" className="mt-3 text-xs text-rose-600">{copyError}</p>}<div className="mt-5 flex flex-wrap gap-2"><button className={primaryButton} disabled={busy || !ready} onClick={() => void copy()}>{copied ? <Check size={14} /> : <Copy size={14} />}Copy email</button><button className={button} disabled={busy} onClick={() => void perform("draft", {
           id: d.id,
           subject,
           body,
@@ -156,13 +156,13 @@ function QuestionCard({
           }, {
             value: "Confident",
             label: "Confident"
-          }].map(a => <button key={a.value} className={a.value === "Confident" ? yellowButton : button} disabled={busy} onClick={async () => {
+          }].map(a => <button key={a.value} className={a.value === "Confident" ? primaryButton : button} disabled={busy} onClick={async () => {
             const r = await perform("review", {
               questionId: q.id,
               assessment: a.value
             });
             if (r.ok) next();
-          }}>{a.label}</button>)}</div></div></div> : <button className={yellowButton + " mt-5"} onClick={() => setRevealed(true)}><BookOpen size={15} />Reveal answer</button>}{q.sourceUrl && <a href={q.sourceUrl} target="_blank" rel="noreferrer" className="mt-4 block text-xs font-semibold text-yellow-700 dark:text-yellow-300">Open original guide ↗</a>}<button className={button + " mt-4"} onClick={() => setEditing(true)}>Correct source text</button>{editing && <Modal title="Review question text" onClose={() => setEditing(false)}><form className="space-y-4" onSubmit={async e => {
+          }}>{a.label}</button>)}</div></div></div> : <button className={primaryButton + " mt-5"} onClick={() => setRevealed(true)}><BookOpen size={15} />Reveal answer</button>}{q.sourceUrl && <a href={q.sourceUrl} target="_blank" rel="noreferrer" className="mt-4 block text-xs font-semibold text-yellow-700 dark:text-yellow-300">Open original guide ↗</a>}<button className={button + " mt-4"} onClick={() => setEditing(true)}>Correct source text</button>{editing && <Modal title="Review question text" onClose={() => setEditing(false)}><form className="space-y-4" onSubmit={async e => {
         e.preventDefault();
         const r = await perform("question", updated, q.id);
         if (r.ok) setEditing(false);
@@ -178,7 +178,7 @@ function QuestionCard({
         }))} /><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={updated.verified} onChange={e => setUpdated(v => ({
             ...v,
             verified: e.target.checked
-          }))} />I checked this text against the original guide</label><button className={yellowButton} disabled={busy}>Save question text</button></form></Modal>}</Section>;
+          }))} />I checked this text against the original guide</label><button className={primaryButton} disabled={busy}>Save question text</button></form></Modal>}</Section>;
 }
 export function SettingsView({
   s,
@@ -205,11 +205,11 @@ export function SettingsView({
           }))} /><Field name="followUpDays" label="Days before follow-up" type="number" value={String(settings.followUpDays)} onChange={v => setSettings(s => ({
             ...s,
             followUpDays: Number(v)
-          }))} /></div><div className="flex flex-wrap gap-2"><button className={yellowButton} disabled={busy}>Save preferences</button><button type="button" className={button} onClick={() => setSettings(v => ({
+          }))} /></div><div className="flex flex-wrap gap-2"><button className={primaryButton} disabled={busy}>Save preferences</button><button type="button" className={button} onClick={() => setSettings(v => ({
             ...v,
             template: defaultTemplate
           }))}>Restore message template</button></div></form></Section>
-  <div className="space-y-5"><Section title="Read-only Gmail checks" description="Use the Gmail account already connected in Jarvis. Messages stay read-only."><p className="mb-4 text-sm leading-6 text-[var(--muted)]">{s.sync.connected ? `Recruiting checks are enabled for ${s.sync.email}.` : "Connect Gmail in Jarvis Settings, then enable recruiting checks here."}</p><p className="mb-4 text-xs leading-6 text-[var(--muted)]">{s.sync.message}</p><div className="flex flex-wrap gap-2"><button className={yellowButton} disabled={busy} onClick={() => void perform("enable-mail")}>{s.sync.connected ? "Refresh connected account" : "Enable recruiting checks"}</button>{s.sync.connected && <button className={button} disabled={busy} onClick={() => void perform("disable-mail")}>Disable recruiting checks</button>}<button className={button} disabled={busy} onClick={() => void perform("run")}>Check now / continue backfill</button></div></Section>
+  <div className="space-y-5"><Section title="Read-only Gmail checks" description="Use the Gmail account already connected in Jarvis. Messages stay read-only."><p className="mb-4 text-sm leading-6 text-[var(--muted)]">{s.sync.connected ? `Recruiting checks are enabled for ${s.sync.email}.` : "Connect Gmail in Jarvis Settings, then enable recruiting checks here."}</p><p className="mb-4 text-xs leading-6 text-[var(--muted)]">{s.sync.message}</p><div className="flex flex-wrap gap-2"><button className={primaryButton} disabled={busy} onClick={() => void perform("enable-mail")}>{s.sync.connected ? "Refresh connected account" : "Enable recruiting checks"}</button>{s.sync.connected && <button className={button} disabled={busy} onClick={() => void perform("disable-mail")}>Disable recruiting checks</button>}<button className={button} disabled={busy} onClick={() => void perform("run")}>Check now / continue backfill</button></div></Section>
   <Section title="Daily preparation" description="Eastern time. Daily checks catch up when Jarvis is opened."><form onSubmit={e => {
           e.preventDefault();
           void perform("settings", settings);
@@ -222,7 +222,7 @@ export function SettingsView({
             }))} /><Field label="Initial email history (days)" name="syncDays" value={String(settings.syncDays)} type="number" onChange={v => setSettings(s => ({
               ...s,
               syncDays: Number(v)
-            }))} /></div><p className="text-xs leading-6 text-[var(--muted)]">Daily preparation creates missing drafts and checks enabled email. Background scheduling requires the Jarvis scheduler and app to stay running. A sleeping or offline computer resumes checks when available.</p><button className={yellowButton} disabled={busy}>Save schedule</button></form></Section></div>
+            }))} /></div><p className="text-xs leading-6 text-[var(--muted)]">Daily preparation creates missing drafts and checks enabled email. Background scheduling requires the Jarvis scheduler and app to stay running. A sleeping or offline computer resumes checks when available.</p><button className={primaryButton} disabled={busy}>Save schedule</button></form></Section></div>
   <div className="xl:col-span-2"><Section title="Import history" description="Original source rows remain stored privately for reconciliation.">{s.imports.length ? <div className="space-y-4">{s.imports.map(i => <details key={i.id} className="rounded-xl border p-4"><summary className="cursor-pointer text-sm font-semibold">{i.name} <span className="font-normal text-[var(--muted)]">· {prettyDate(i.createdAt, true)}</span></summary><p className="mt-3 text-xs text-[var(--muted)]">{i.contacts} contacts · {i.applications} applications · {i.firms} new firms · {i.skipped} headers, duplicates, or retained rows</p><a href={`/api/recruiting/imports/${i.id}`} className="mt-2 block text-xs font-semibold text-yellow-700 dark:text-yellow-300">Download original source</a>{i.warnings.length > 0 && <ul className="mt-3 max-h-60 space-y-1 overflow-y-auto text-xs text-[var(--muted)]">{i.warnings.map((w, n) => <li key={n}>{w}</li>)}</ul>}</details>)}</div> : <Empty title="No workbook imports yet">Import the BIG recruiting sheet from the page header.</Empty>}</Section></div></div>;
 }
 type Staged = ImportPreview & {
@@ -299,7 +299,7 @@ export function ImportDialog({
                   value: "header",
                   label: "Header"
                 }]} />{["firm", "name", "email", "role", "group"].map(key => <Field key={key} label={key[0].toUpperCase() + key.slice(1)} name={`${key}-${idx}`} value={r.mapped[key] ?? ""} onChange={v => change(idx, key, v)} />)}<div className="sm:col-span-2"><p className="mb-2 text-xs text-yellow-700 dark:text-yellow-300">{r.warning}</p><dl className="space-y-1 text-xs text-[var(--muted)]">{Object.entries(r.values).filter(([, v]) => v).map(([k, v]) => <div key={k} className="break-words"><dt className="inline font-semibold">{k}: </dt><dd className="inline">{v}</dd></div>)}</dl></div></div></details>;
-          })}</div>{preview.rows.length > 20 && <div className="flex items-center justify-between"><button className={button} disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</button><span className="text-xs">{page + 1} / {Math.ceil(preview.rows.length / 20)}</span><button className={button} disabled={(page + 1) * 20 >= preview.rows.length} onClick={() => setPage(p => p + 1)}>Next</button></div>}<button className={yellowButton + " w-full"} disabled={busy} onClick={async () => {
+          })}</div>{preview.rows.length > 20 && <div className="flex items-center justify-between"><button className={button} disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</button><span className="text-xs">{page + 1} / {Math.ceil(preview.rows.length / 20)}</span><button className={button} disabled={(page + 1) * 20 >= preview.rows.length} onClick={() => setPage(p => p + 1)}>Next</button></div>}<button className={primaryButton + " w-full"} disabled={busy} onClick={async () => {
           setBusy(true);
           const r = await perform("import", preview.rows, preview.id);
           setBusy(false);

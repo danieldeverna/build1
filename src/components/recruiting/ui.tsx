@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
+export { Modal } from "@/components/modal";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-export const button = "focus-ring inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition hover:bg-[var(--surface-subtle)] disabled:cursor-wait disabled:opacity-50";
-export const yellowButton = button + " border-transparent bg-yellow-400 text-slate-950 hover:bg-yellow-300";
-export const input = "focus-ring mt-1.5 w-full rounded-xl border bg-[var(--surface-subtle)] px-3 py-2.5 text-sm text-[var(--foreground)]";
+export const button = "button-secondary focus-ring";
+export const primaryButton = "button-primary focus-ring";
+export const input = "focus-ring mt-1.5 w-full rounded-[var(--radius-control)] border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--foreground)]";
 export function Badge({
   children,
   tone = "neutral"
@@ -14,7 +13,7 @@ export function Badge({
   children: React.ReactNode;
   tone?: "neutral" | "yellow" | "green" | "red";
 }) {
-  return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-[.68rem] font-semibold", tone === "yellow" ? "bg-yellow-100 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-200" : tone === "green" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200" : tone === "red" ? "bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-200" : "bg-[var(--surface-subtle)] text-[var(--muted)]")}>{children}</span>;
+  return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold", tone === "yellow" ? "bg-[var(--warm-soft)] text-[var(--warm)]" : tone === "green" ? "bg-[var(--now-soft)] text-[var(--now)]" : tone === "red" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : "bg-[var(--surface-subtle)] text-[var(--muted)]")}>{children}</span>;
 }
 export function Empty({
   title,
@@ -36,7 +35,7 @@ export function Section({
   children: React.ReactNode;
   action?: React.ReactNode;
 }) {
-  return <section className="card min-w-0 p-5 sm:p-6"><div className="mb-5 flex items-start justify-between gap-4"><div><h2 className="font-bold tracking-[-.025em]">{title}</h2>{description && <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{description}</p>}</div>{action}</div>{children}</section>;
+  return <section className="card min-w-0 p-5 sm:p-6"><div className="mb-4 flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h2 className="font-bold tracking-[-.025em]">{title}</h2>{description && <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{description}</p>}</div>{action}</div>{children}</section>;
 }
 export function OpenLink({
   href,
@@ -45,26 +44,7 @@ export function OpenLink({
   href: string;
   children?: React.ReactNode;
 }) {
-  return <Link href={href} className="focus-ring shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-yellow-700 dark:text-yellow-300">{children} ↗</Link>;
-}
-export function Modal({
-  title,
-  onClose,
-  children
-}: {
-  title: string;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    d?.showModal();
-    return () => d?.close();
-  }, []);
-  return <dialog ref={ref} aria-label={title} onCancel={onClose} onClick={e => {
-    if (e.target === ref.current) onClose();
-  }} className="m-auto max-h-[88dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border bg-[var(--surface)] p-0 text-[var(--foreground)] shadow-2xl backdrop:bg-black/55"><div className="sticky top-0 z-10 flex items-center justify-between border-b bg-[var(--surface)] px-6 py-4"><h2 className="text-lg font-bold">{title}</h2><button type="button" aria-label="Close dialog" onClick={onClose} className="focus-ring rounded-lg p-2"><X size={18} /></button></div><div className="p-6">{children}</div></dialog>;
+  return <Link href={href} className="focus-ring shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-[var(--accent)]">{children} ↗</Link>;
 }
 export function Field({
   label,

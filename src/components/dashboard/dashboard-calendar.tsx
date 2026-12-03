@@ -1,32 +1,84 @@
 "use client";
 
-import { format } from "date-fns";
-import { toZonedTime } from "date-fns-tz";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { useCalendarData } from "@/components/calendar/calendar-data-provider";
-import { DayAgenda } from "@/components/dashboard/day-agenda";
-import { eventOccursOn } from "@/domain/calendar";
-import { dashboardWeek } from "@/domain/dashboard";
+import type { CalendarEvent } from "@/domain/calendar";
+import { dashboardAgenda, dashboardWeek } from "@/domain/dashboard";
+import { formatBriefTime, MORNING_BRIEF_TIME_ZONE } from "@/domain/morning-brief";
 import { useCurrentTime } from "@/hooks/use-current-time";
 
-export function DashboardAgendaCard({ renderedAt }: { renderedAt?: string }) {
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  weekday: "long", month: "long", day: "numeric", timeZone: MORNING_BRIEF_TIME_ZONE,
+});
+const agendaLimit = 4;
+
+export function DashboardDate({ renderedAt }: { renderedAt: string }) {
+  const now = useCurrentTime() ?? new Date(renderedAt);
+  return <p className="dashboard-date"><CalendarDays size={16} aria-hidden="true" /><time dateTime={now.toISOString()}>{dateFormat.format(now)}</time></p>;
+}
+
+export function DashboardAgendaCard({ renderedAt }: { renderedAt: string }) {
   const { events, syncState, lastSyncedAt } = useCalendarData();
-  const currentTime = useCurrentTime();
-  const [initialTime] = useState(() => new Date(renderedAt ?? new Date().toISOString()));
-  const today = toZonedTime(currentTime ?? initialTime, "America/New_York");
-  const todayEvents = events.filter(event => eventOccursOn(event, today));
+  const now = useCurrentTime() ?? new Date(renderedAt);
+  const { allDay, current, upcoming, earlier, focus, count } = dashboardAgenda(events, now);
   const unavailable = (syncState === "error" || syncState === "syncing") && !lastSyncedAt;
+  const sourceLabel = { preview: "Preview schedule", syncing: "Calendar syncing", live: "Calendar live", error: lastSyncedAt ? "Calendar data may be stale" : "Calendar unavailable" }[syncState];
+  const remaining = [...current, ...upcoming].filter(event => event.id !== focus?.id);
+  const shownRows = [...remaining.map(event => ({ event, state: current.includes(event) ? "In progress" : undefined })), ...allDay.map(event => ({ event, state: undefined }))];
+  const pastCount = earlier.length;
+  const focusState = current.length ? "In progress" : "Up next";
+
   return <section className="dashboard-panel dashboard-agenda" aria-labelledby="dashboard-agenda-title">
-    <div className="dashboard-agenda-heading">
-      <div><h2 id="dashboard-agenda-title">Daily agenda</h2><p>{format(today, "EEEE, MMMM d")}</p></div>
-      <span>{unavailable ? (syncState === "error" ? "Calendar unavailable" : "Updating calendar") : `${todayEvents.length} ${todayEvents.length === 1 ? "event" : "events"} today`}</span>
+    <div className="dashboard-panel-heading agenda-heading">
+      <h2 id="dashboard-agenda-title">Daily agenda</h2>
+      <span className="status-label" data-tone={syncState === "live" ? "ready" : syncState === "error" && !lastSyncedAt ? "error" : "notice"}>{sourceLabel}</span>
     </div>
-    <div className="dashboard-agenda-body">
-      {unavailable ? <div role="status" className="p-4 text-sm leading-6 text-[var(--muted)]">{syncState === "error" ? "Your calendar could not be loaded. Open Settings to check the connection." : "Loading your schedule…"}</div> : <DayAgenda events={events} date={today} compact />}
+    {unavailable ? <div className="agenda-focus" role="status">
+      <p className="agenda-focus-title">{syncState === "error" ? "Schedule unavailable" : "Loading your schedule…"}</p>
+      {syncState === "error" && <Link href="/settings" className="dashboard-text-link focus-ring">Check connection <ArrowRight size={15} aria-hidden="true" /></Link>}
+    </div> : <>
+      <div className="agenda-focus" data-current={current.length > 0}>
+        {focus ? <>
+          <span className="agenda-focus-state"><span aria-hidden="true" />{focusState}</span>
+          <h3 className="agenda-focus-title"><Link href={eventHref(focus)} className="focus-ring">{focus.title}</Link></h3>
+          <div className="agenda-focus-meta"><EventTime event={focus} />{focus.location && <span><MapPin size={14} aria-hidden="true" />{focus.location}</span>}</div>
+          {current.length > 1 && <p className="agenda-conflict">{current.length - 1} overlapping {current.length === 2 ? "event" : "events"} in progress</p>}
+        </> : <>
+          <p className="agenda-focus-title">{pastCount ? "You’re done for today" : allDay.length ? "No timed events today" : "Your day is clear"}</p>
+          <p className="agenda-focus-meta">{pastCount ? "No more timed events today." : allDay.length ? "Your all-day commitments are below." : "No events on this schedule today."}</p>
+        </>}
+      </div>
+      {shownRows.length > 0 && <ol className="agenda-list" aria-label="Other events today">
+        {shownRows.slice(0, agendaLimit).map(({ event, state }) => <AgendaRow key={event.id} event={event} state={state} />)}
+      </ol>}
+      {pastCount > 0 && <details className="agenda-history">
+        <summary className="focus-ring">Earlier today <span>{pastCount}</span></summary>
+        <ol className="agenda-list" aria-label="Earlier events today">{earlier.map(event => <AgendaRow key={event.id} event={event} />)}</ol>
+      </details>}
+    </>}
+    <div className="agenda-footer">
+      <span>{unavailable ? "Eastern time" : `${count} ${count === 1 ? "event" : "events"} today${shownRows.length > agendaLimit ? ` · ${shownRows.length - agendaLimit} more in Calendar` : ""}`}</span>
+      <Link href="/calendar?view=day" className="dashboard-text-link focus-ring">Open Calendar <ArrowUpRight size={15} aria-hidden="true" /></Link>
     </div>
   </section>;
+}
+
+function eventHref(event: CalendarEvent) {
+  return `/calendar?view=day&event=${encodeURIComponent(event.id)}`;
+}
+
+function EventTime({ event }: { event: CalendarEvent }) {
+  if (event.allDay) return <span className="data-text">All day</span>;
+  return <span className="data-text"><time dateTime={event.start}>{formatBriefTime(event.start)}</time><span className="agenda-end"> to <time dateTime={event.end}>{formatBriefTime(event.end)}</time></span></span>;
+}
+
+function AgendaRow({ event, state }: { event: CalendarEvent; state?: string }) {
+  return <li><Link href={eventHref(event)} className="agenda-row focus-ring">
+    {event.allDay ? <span className="data-text">All day</span> : <time className="data-text" dateTime={event.start}>{formatBriefTime(event.start)}</time>}
+    <span className="agenda-row-event"><strong>{event.title}</strong>{event.location && <span>{event.location}</span>}</span>
+    {state && <span className="status-label" data-tone="ready">{state}</span>}
+  </Link></li>;
 }
 
 export function DashboardWeekCard({ renderedAt }: { renderedAt: string }) {

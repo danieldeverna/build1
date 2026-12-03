@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CalendarDataProvider } from "@/components/calendar/calendar-data-provider";
 import { CalendarWorkspace } from "@/components/calendar/calendar-workspace";
 import type { CalendarEvent } from "@/domain/calendar";
@@ -10,6 +10,7 @@ function renderCalendar(initialEvents: CalendarEvent[] = [], googleCalendarConne
 }
 
 describe("CalendarWorkspace", () => {
+  beforeEach(() => { vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })); });
   afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); });
 
   it("opens, cancels, and creates a local draft", async () => {
@@ -41,7 +42,7 @@ describe("CalendarWorkspace", () => {
     await user.click(screen.getByRole("button", { name: /month/i }));
     const dayButtons = screen.getAllByRole("button").filter((button) => /^\d{1,2}$/.test(button.textContent ?? ""));
     await user.click(dayButtons[10]);
-    expect(screen.getByRole("button", { name: /^day$/i })).toHaveClass("bg-[var(--surface)]");
+    expect(screen.getByRole("button", { name: /^day$/i })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("replaces preview data with live Google Calendar events", async () => {
@@ -71,6 +72,13 @@ describe("CalendarWorkspace", () => {
     await user.click(screen.getByRole("button", { name: "Delete" }));
     await user.click(screen.getByRole("button", { name: "Delete from Jarvis" }));
     expect(screen.queryByText("Moved class")).not.toBeInTheDocument();
+  });
+
+  it("opens a linked event using the same Eastern time as Today", () => {
+    const event: CalendarEvent = { id: "linked", title: "Evening review", start: "2026-12-04T01:00:00Z", end: "2026-12-04T02:00:00Z", allDay: false, source: "jarvis", color: "blue" };
+    render(<CalendarDataProvider initialEvents={[event]} googleCalendarConnected={false}><CalendarWorkspace initialView="day" initialEvent={event.id} /></CalendarDataProvider>);
+    const dialog = screen.getByRole("dialog", { name: event.title });
+    expect(within(dialog).getByText(/December 3 · 8:00 PM/)).toBeInTheDocument();
   });
 
   it("moves a dragged event without opening its edit dialog", () => {

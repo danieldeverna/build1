@@ -1,13 +1,12 @@
 import { ArrowUpRight, BriefcaseBusiness, CloudSun, Dumbbell, HeartPulse, Plus, SquareCheckBig } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { DashboardAgendaCard, DashboardCalendarStatus, DashboardWeekCard } from "@/components/dashboard/dashboard-calendar";
-import { TimeAwareGreeting } from "@/components/dashboard/time-aware-greeting";
+import { DashboardAgendaCard, DashboardCalendarStatus, DashboardDate, DashboardWeekCard } from "@/components/dashboard/dashboard-calendar";
 import { MorningBriefTileSkeleton } from "@/components/morning-brief/morning-brief-skeleton";
 import { MorningBriefTile } from "@/components/morning-brief/morning-brief-tile";
 import { incompleteTaskCounts } from "@/domain/tasks";
 import { loadTaskSnapshot, loadWeatherSnapshot } from "@/data/morning-brief";
-import type { SourceSnapshot } from "@/domain/morning-brief";
+import { rankBriefTasks, type SourceSnapshot } from "@/domain/morning-brief";
 import type { Task } from "@/domain/tasks";
 import { weatherCodeInfo, type WeatherForecast } from "@/domain/weather";
 import "@/components/dashboard/dashboard.css";
@@ -21,17 +20,17 @@ export default async function DashboardPage() {
   return (
     <div className="dashboard-workspace">
       <header className="dashboard-header">
-        <div><h1><TimeAwareGreeting name="Daniel" /></h1></div>
-        <Link href="/calendar?new=true" className="dashboard-primary focus-ring"><Plus size={16} aria-hidden="true" /> New event</Link>
+        <div><h1 className="page-title">Today</h1><DashboardDate renderedAt={renderedAt} /></div>
+        <Link href="/calendar?new=true" className="button-primary focus-ring"><Plus size={16} aria-hidden="true" /> New event</Link>
       </header>
-      <Suspense fallback={<MorningBriefTileSkeleton />}>
-        <MorningBriefTileData renderedAt={renderedAt} taskPromise={taskPromise} weatherPromise={weatherPromise} />
-      </Suspense>
       <div className="dashboard-main-grid">
         <DashboardAgendaCard renderedAt={renderedAt} />
         <div className="dashboard-side-stack">
+          <Suspense fallback={<DashboardSkeleton label="Loading work" />}><WorkTile taskPromise={taskPromise} renderedAt={renderedAt} /></Suspense>
+          <Suspense fallback={<MorningBriefTileSkeleton />}>
+            <MorningBriefTileData renderedAt={renderedAt} taskPromise={taskPromise} weatherPromise={weatherPromise} />
+          </Suspense>
           <DashboardWeekCard renderedAt={renderedAt} />
-          <Suspense fallback={<DashboardSkeleton label="Loading work" />}><WorkTile taskPromise={taskPromise} /></Suspense>
         </div>
       </div>
       <section className="dashboard-shortcuts" aria-label="Your spaces">
@@ -47,17 +46,17 @@ export default async function DashboardPage() {
   );
 }
 
-async function WorkTile({ taskPromise }: { taskPromise: Promise<SourceSnapshot<Task[]>> }) {
+async function WorkTile({ taskPromise, renderedAt }: { taskPromise: Promise<SourceSnapshot<Task[]>>; renderedAt: string }) {
   const snapshot = await taskPromise;
   if (snapshot.status === "error") return <DashboardTile href="/work" icon={<SquareCheckBig size={19} />} title="Work unavailable"><p>Open Work to retry. Your other dashboard sections are still available.</p></DashboardTile>;
   const counts = incompleteTaskCounts(snapshot.data);
-  return <DashboardTile href="/work" icon={<SquareCheckBig size={19} />} title="Work">
-    <div className="dashboard-work-summary"><div className="dashboard-work-total"><strong>{counts.all}</strong><span>open {counts.all === 1 ? "task" : "tasks"}</span></div>
-    <dl className="dashboard-task-counts">
-      <div><dt>Academic</dt><dd>{counts.academic}</dd></div>
-      <div><dt>Recruiting</dt><dd>{counts.recruiting}</dd></div>
-      <div><dt>Projects</dt><dd>{counts.projects}</dd></div>
-    </dl></div>
+  const priorities = rankBriefTasks(snapshot.data, new Date(renderedAt)).filter(task => ["overdue", "today", "high"].includes(task.bucket));
+  const labels = { overdue: "Overdue", today: "Due today", high: "High priority", upcoming: "Upcoming", later: "Later" };
+  return <DashboardTile href="/work" icon={<SquareCheckBig size={19} />} title="Priority work">
+    {priorities.length ? <ul className="dashboard-priority-list">{priorities.slice(0, 2).map(task => <li key={task.id}>
+      <span>{task.title}</span><span className="status-label" data-tone={task.bucket === "overdue" ? "error" : "notice"}>{labels[task.bucket]}</span>
+    </li>)}</ul> : <p>No urgent tasks.</p>}
+    <p className="dashboard-empty-note">{counts.all} open {counts.all === 1 ? "task" : "tasks"}{priorities.length > 2 ? ` · ${priorities.length - 2} more priorities` : ""}{snapshot.status === "stale" ? " · Task list may be stale" : ""}</p>
   </DashboardTile>;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dashboardWeek } from "@/domain/dashboard";
+import { dashboardAgenda, dashboardWeek } from "@/domain/dashboard";
 import type { CalendarEvent } from "@/domain/calendar";
 
 const event = (overrides: Partial<CalendarEvent>): CalendarEvent => ({
@@ -36,5 +36,30 @@ describe("dashboard week", () => {
     const days = dashboardWeek([], new Date("2026-11-01T06:30:00Z"));
     expect(days.map(day => day.dateKey)).toEqual(["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"]);
     expect(days.filter(day => day.isToday)).toHaveLength(1);
+  });
+});
+
+describe("dashboard agenda", () => {
+  it("chooses a current commitment and retains overlapping, all-day and earlier events", () => {
+    const entries = [
+      event({ id: "later", start: "2026-12-02T18:00:00Z", end: "2026-12-02T19:00:00Z" }),
+      event({ id: "overlap", start: "2026-12-02T16:45:00Z", end: "2026-12-02T17:15:00Z" }),
+      event({ id: "current", start: "2026-12-02T16:00:00Z", end: "2026-12-02T17:00:00Z" }),
+      event({ id: "earlier", start: "2026-12-02T14:00:00Z", end: "2026-12-02T15:00:00Z" }),
+      event({ id: "all-day", allDay: true, start: "2026-12-02", end: "2026-12-03" }),
+    ];
+    const agenda = dashboardAgenda(entries, new Date("2026-12-02T16:50:00Z"));
+    expect(agenda.focus?.id).toBe("current");
+    expect(agenda.current.map(item => item.id)).toEqual(["current", "overlap"]);
+    expect(agenda.upcoming.map(item => item.id)).toEqual(["later"]);
+    expect(agenda.earlier.map(item => item.id)).toEqual(["earlier"]);
+    expect(agenda.allDay.map(item => item.id)).toEqual(["all-day"]);
+    expect(agenda.count).toBe(5);
+  });
+
+  it("keeps completed events available late in the Georgetown day", () => {
+    const agenda = dashboardAgenda([event({})], new Date("2026-12-03T02:00:00Z"));
+    expect(agenda.focus).toBeUndefined();
+    expect(agenda.earlier).toHaveLength(1);
   });
 });

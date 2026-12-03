@@ -40,7 +40,7 @@ describe("Morning Brief surfaces", () => {
 
   it("links the compact dashboard projection to the full brief", () => {
     render(withCalendar(<MorningBriefTile renderedAt={loadedAt} tasks={tasks} weather={weather}/>));
-    expect(screen.getByRole("link", { name: /Morning Brief: 1 commitments · 1 priorities/ })).toHaveAttribute("href", "/morning-brief");
+    expect(screen.getByRole("link", { name: /Morning Brief: 1 commitment · 1 priority/ })).toHaveAttribute("href", "/morning-brief");
     expect(screen.getByText("Preview schedule · connect Google for live events")).toBeInTheDocument();
   });
 

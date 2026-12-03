@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "title": "Design System: Jarvis",
+  "extensions": {
+    "motion": [
+      {
+        "name": "agenda-state",
+        "value": "150ms ease-out",
+        "purpose": "Show the shift from the next event to an in-progress event."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "calendar-week-default",
+        "value": "48rem"
+      },
+      {
+        "name": "today-two-columns",
+        "value": "53rem"
+      },
+      {
+        "name": "desktop-sidebar",
+        "value": "64rem"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "modal",
+        "value": "0 16px 45px #0005",
+        "purpose": "Distinguish a modal from the workspace."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The primary action for this context.",
+      "html": "<button class=\"ds-action\">New event</button>",
+      "css": ".ds-action { min-height: 2.75rem; padding: .55rem .9rem; border: 1px solid transparent; border-radius: var(--radius-control, .45rem); background: var(--action, #a3bbff); color: var(--action-text, #101b34); font-weight: 600; } .ds-action:hover { background: var(--action-hover, #bfceff); } .ds-action:focus-visible { outline: 2px solid var(--accent, #a3bbff); outline-offset: 3px; }"
+    },
+    {
+      "name": "Active status",
+      "kind": "chip",
+      "description": "Use a text label with status color.",
+      "html": "<span class=\"ds-status\">In progress</span>",
+      "css": ".ds-status { display: inline-flex; padding: .25rem .5rem; border-radius: var(--radius-control, .45rem); color: var(--now, #d4ee94); background: var(--now-soft, #2c3926); font-size: .75rem; font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The day at a glance",
+    "overview": "Jarvis keeps time and next actions visually distinct from supporting information. The interface is quiet enough for routine work and crisp enough for a quick check between commitments.",
+    "keyCharacteristics": [
+      "Calendar-first layout",
+      "Functional accents",
+      "Compact, aligned time labels"
+    ],
+    "rules": [
+      {
+        "name": "State in words",
+        "body": "Write the data source state next to its color.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Use keyboard-visible focus.",
+      "Keep time and title on the same row."
+    ],
+    "donts": [
+      "Avoid clipping actions to hide horizontal overflow."
+    ]
+  }
+}
